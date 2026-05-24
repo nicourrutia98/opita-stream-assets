@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Opita Code — Webcam Frame</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 480px;
+    height: 310px;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .frame {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--oc-radius);
+    border: 2px solid var(--oc-border);
+    pointer-events: none;
+    animation: oc-fade-in 1.2s var(--oc-ease-out-expo) both;
+  }
+
+  /* ── Acento naranja esquina superior izquierda ─── */
+  .frame::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    width: 50px;
+    height: 50px;
+    border-top: 3px solid var(--oc-accent);
+    border-left: 3px solid var(--oc-accent);
+    border-radius: var(--oc-radius) 0 0 0;
+  }
+
+  /* ── Acento naranja esquina superior derecha ───── */
+  .frame::after {
+    content: '';
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    width: 50px;
+    height: 50px;
+    border-top: 3px solid var(--oc-accent);
+    border-right: 3px solid var(--oc-accent);
+    border-radius: 0 var(--oc-radius) 0 0;
+  }
+
+  /* ── Barra inferior con info ───────────────────── */
+  .bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 34px;
+    background: rgba(250, 250, 250, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 2px solid var(--oc-accent);
+    border-radius: 0 0 calc(var(--oc-radius) - 2px) calc(var(--oc-radius) - 2px);
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 10px;
+    animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.15s both;
+  }
+
+  /* ── Indicador LIVE ────────────────────────────── */
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--oc-live);
+    border-radius: 50%;
+    animation: blink 2s ease-in-out infinite;
+    box-shadow: 0 0 6px var(--oc-live);
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%      { opacity: 0.3; }
+  }
+
+  .live-text {
+    font-family: var(--oc-font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--oc-live);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .separator {
+    width: 1px;
+    height: 16px;
+    background: var(--oc-border);
+  }
+
+  .name {
+    font-family: var(--oc-font-sans);
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--oc-text);
+  }
+
+  .handle {
+    font-family: var(--oc-font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--oc-muted);
+    margin-left: auto;
+  }
+</style>
+</head>
+<body>
+  <div class="frame"></div>
+
+  <div class="bar">
+    <div class="live-dot"></div>
+    <span class="live-text">Live</span>
+    <div class="separator"></div>
+    <!-- EDITAR: Tu nombre -->
+    <span class="name">Nico</span>
+    <!-- EDITAR: Tu handle -->
+    <span class="handle">@opitadeveloper</span>
+  </div>
+</body>
+</html>

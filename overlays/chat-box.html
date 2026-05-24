@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Opita Code — Chat Box</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 400px;
+    height: 500px;
+    background: transparent;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    font-family: var(--oc-font-sans);
+    padding: 16px;
+  }
+
+  /* ── Contenedor de Mensajes ────────────────────── */
+  .chat-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  /* ── Burbuja de Mensaje ────────────────────────── */
+  .message-bubble {
+    background: rgba(250, 250, 250, 0.94);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid var(--oc-border);
+    border-radius: var(--oc-radius-sm);
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    
+    /* Animación de entrada */
+    animation: message-enter 0.5s var(--oc-ease-out-expo) both;
+    transform-origin: bottom left;
+  }
+
+  @keyframes message-enter {
+    from {
+      opacity: 0;
+      transform: translateY(20px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  /* ── Encabezado del Mensaje (Usuario + Red) ───── */
+  .message-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .username {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--oc-accent);
+  }
+
+  .badge {
+    font-family: var(--oc-font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--oc-muted);
+    background: var(--oc-tag-bg);
+    border: 1px solid var(--oc-border);
+    padding: 2px 6px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+
+  .badge.tw {
+    color: #9146FF;
+    border-color: rgba(145, 70, 255, 0.2);
+    background: rgba(145, 70, 255, 0.05);
+  }
+
+  .badge.yt {
+    color: #FF0000;
+    border-color: rgba(255, 0, 0, 0.2);
+    background: rgba(255, 0, 0, 0.05);
+  }
+
+  /* ── Texto del Mensaje ────────────────────────── */
+  .message-text {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--oc-text);
+    line-height: 1.4;
+    word-break: break-word;
+  }
+</style>
+</head>
+<body>
+  <div id="chatMessages" class="chat-messages">
+    <!-- Mensajes de ejemplo iniciales -->
+    <div class="message-bubble">
+      <div class="message-header">
+        <span class="username">opita_coder</span>
+        <span class="badge tw">Twitch</span>
+      </div>
+      <p class="message-text">¡Qué buen stream! El tema de la arquitectura limpia con IA es clave.</p>
+    </div>
+
+    <div class="message-bubble">
+      <div class="message-header">
+        <span class="username">nico_dev</span>
+        <span class="badge yt">YouTube</span>
+      </div>
+      <p class="message-text">¿Qué opinas de usar SQLite para proyectos locales rápidos con IA?</p>
+    </div>
+  </div>
+
+  <script>
+    const chatMessages = document.getElementById('chatMessages');
+
+    // Cola de mensajes simulados
+    const simulatedQueue = [
+      { user: 'ai_builder', badge: 'Twitch', badgeClass: 'tw', text: 'El setup de animaciones quedó espectacular. Se nota la diferencia de frames.' },
+      { user: 'carlos_h', badge: 'YouTube', badgeClass: 'yt', text: '¿Eso corre directamente en el navegador interno de OBS?' },
+      { user: 'opita_fan', badge: 'Twitch', badgeClass: 'tw', text: 'Sí, OBS usa Chromium para los Browser Sources, por lo que soporta CSS moderno.' },
+      { user: 'dev_marta', badge: 'Twitch', badgeClass: 'tw', text: '¡Hola a todos! Llegando al stream.' },
+      { user: 'code_builder', badge: 'YouTube', badgeClass: 'yt', text: '¡Excelente explicación del event loop!' }
+    ];
+
+    let queueIndex = 0;
+
+    function addSimulatedMessage() {
+      const data = simulatedQueue[queueIndex];
+      queueIndex = (queueIndex + 1) % simulatedQueue.length;
+
+      // Crear elementos
+      const bubble = document.createElement('div');
+      bubble.className = 'message-bubble';
+
+      const header = document.createElement('div');
+      header.className = 'message-header';
+
+      const username = document.createElement('span');
+      username.className = 'username';
+      username.textContent = data.user;
+
+      const badge = document.createElement('span');
+      badge.className = `badge ${data.badgeClass}`;
+      badge.textContent = data.badge;
+
+      header.appendChild(username);
+      header.appendChild(badge);
+
+      const text = document.createElement('p');
+      text.className = 'message-text';
+      text.textContent = data.text;
+
+      bubble.appendChild(header);
+      bubble.appendChild(text);
+
+      // Agregar a la lista
+      chatMessages.appendChild(bubble);
+
+      // Mantener solo los últimos 5 mensajes para evitar desbordar el viewport
+      const bubbles = chatMessages.querySelectorAll('.message-bubble');
+      if (bubbles.length > 5) {
+        bubbles[0].remove();
+      }
+    }
+
+    // Insertar un nuevo mensaje simulado cada 5 segundos
+    setInterval(addSimulatedMessage, 5000);
+  </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Opita Code — Outro</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1920px;
+    height: 1080px;
+    background: var(--oc-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    z-index: 2;
+  }
+
+  .logo {
+    height: 52px;
+    object-fit: contain;
+    animation: oc-fade-in-down 1.2s var(--oc-ease-out-expo) both;
+  }
+
+  .title {
+    font-family: var(--oc-font-sans);
+    font-size: 88px;
+    font-weight: 900;
+    color: var(--oc-text);
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    text-align: center;
+    animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.15s both;
+  }
+
+  .title .accent {
+    color: var(--oc-accent);
+  }
+
+  .subtitle {
+    font-family: var(--oc-font-sans);
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--oc-muted);
+    text-align: center;
+    max-width: 700px;
+    line-height: 1.5;
+    animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.3s both;
+  }
+
+  /* ── Redes sociales (texto legible, no clickeable) ── */
+  .social-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+    animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.45s both;
+  }
+
+  .social-item {
+    font-family: var(--oc-font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--oc-text);
+    background: var(--oc-surface);
+    border: 1px solid var(--oc-border);
+    padding: 12px 24px;
+    border-radius: var(--oc-radius);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .social-item .platform {
+    color: var(--oc-muted);
+    font-weight: 500;
+  }
+
+  /* ── Info del próximo stream ───────────────────── */
+  .next-stream {
+    font-family: var(--oc-font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--oc-muted);
+    background: var(--oc-tag-bg);
+    border: 1px solid var(--oc-border);
+    padding: 8px 20px;
+    border-radius: var(--oc-radius-pill);
+    margin-top: 8px;
+    animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.6s both;
+  }
+
+  /* ── Líneas decorativas ────────────────────────── */
+  .bottom-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--oc-accent);
+  }
+
+  .top-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--oc-border);
+  }
+</style>
+</head>
+<body class="oc-grid-bg">
+  <div class="top-line"></div>
+
+  <div class="content">
+    <img
+      src="../shared/opita-code-horizontal-black-v4.png"
+      alt="Opita Code"
+      class="logo"
+    >
+
+    <h1 class="title">
+      Gracias por<br>
+      <span class="accent">Acompañarme</span>
+    </h1>
+
+    <p class="subtitle">
+      Nos vemos en el próximo stream
+    </p>
+
+    <div class="social-links">
+      <span class="social-item"><span class="platform">Web</span> opitacode.com</span>
+      <span class="social-item"><span class="platform">YouTube</span> @opitadeveloper</span>
+      <span class="social-item"><span class="platform">Twitch</span> opitadeveloper</span>
+      <span class="social-item"><span class="platform">Kick</span> opitadev</span>
+      <span class="social-item"><span class="platform">TikTok</span> @opitadev</span>
+      <span class="social-item"><span class="platform">GitHub</span> nicourrutia98</span>
+      <span class="social-item"><span class="platform">LinkedIn</span> nicourrutia98</span>
+      <span class="social-item"><span class="platform">Instagram</span> @nico98urrutia</span>
+    </div>
+
+    <!-- EDITAR: Cambia la fecha del próximo stream -->
+    <span class="next-stream">
+      Streams todos los días
+    </span>
+  </div>
+
+  <div class="bottom-line"></div>
+</body>
+</html>

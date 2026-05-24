@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Opita Code — Starting Soon</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1920px;
+    height: 1080px;
+    background: var(--oc-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* ── Contenido central ─────────────────────────── */
+  .content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 32px;
+    z-index: 2;
+  }
+
+  .logo {
+    height: 56px;
+    object-fit: contain;
+    animation: oc-fade-in-down 1.2s var(--oc-ease-out-expo) both;
+  }
+
+  .title {
+    font-family: var(--oc-font-sans);
+    font-size: 96px;
+    font-weight: 900;
+    color: var(--oc-text);
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    text-align: center;
+    animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.15s both;
+  }
+
+  .title .accent {
+    color: var(--oc-accent);
+  }
+
+  .subtitle {
+    font-family: var(--oc-font-sans);
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--oc-muted);
+    text-align: center;
+    max-width: 700px;
+    line-height: 1.5;
+    animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.3s both;
+  }
+
+  .tag {
+    font-family: var(--oc-font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--oc-muted);
+    background: var(--oc-tag-bg);
+    border: 1px solid var(--oc-border);
+    padding: 8px 20px;
+    border-radius: var(--oc-radius-pill);
+    animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.45s both;
+  }
+
+  /* ── Línea inferior con acento naranja ──────────── */
+  .bottom-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--oc-accent);
+  }
+
+  .bottom-line::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg,
+      var(--oc-accent),
+      #ea580c,
+      var(--oc-accent)
+    );
+    background-size: 200% 100%;
+    animation: shimmer 4s ease-in-out infinite;
+  }
+
+  @keyframes shimmer {
+    0%, 100% { background-position: 200% 0; }
+    50%      { background-position: -200% 0; }
+  }
+
+  /* ── Detalle decorativo: línea superior sutil ──── */
+  .top-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--oc-border);
+  }
+</style>
+</head>
+<body class="oc-grid-bg">
+  <div class="top-line"></div>
+
+  <div class="content">
+    <!-- Logo: archivo PNG exacto de opitacode-web, NO recreado -->
+    <img
+      src="../shared/opita-code-horizontal-black-v4.png"
+      alt="Opita Code"
+      class="logo"
+    >
+
+    <h1 class="title">
+      Comenzamos<br>
+      <span class="accent">Pronto</span>
+    </h1>
+
+    <p class="subtitle">
+      Construyendo software con IA en vivo
+    </p>
+
+    <span class="tag">
+      opitacode.com
+    </span>
+  </div>
+
+  <div class="bottom-line"></div>
+</body>
+</html>

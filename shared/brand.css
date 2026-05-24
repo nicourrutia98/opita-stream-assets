@@ -1,0 +1,150 @@
+/* ═══════════════════════════════════════════════════════════════════
+   Opita Code — Stream Brand Tokens
+   Fuente de verdad: opita-live-deck Slide 1 (conferencia pública)
+   ═══════════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  /* ── Fondos ────────────────────────────────────── */
+  --oc-bg:         #FAFAFA;
+  --oc-surface:    #FFFFFF;
+
+  /* ── Texto ─────────────────────────────────────── */
+  --oc-text:       #09090B;
+  --oc-muted:      #71717A;
+
+  /* ── Acento ────────────────────────────────────── */
+  --oc-accent:     #c2410c;
+
+  /* ── Bordes y contenedores ─────────────────────── */
+  --oc-border:     #E4E4E7;
+  --oc-tag-bg:     #F4F4F5;
+
+  /* ── Estado (LIVE indicator) ───────────────────── */
+  --oc-live:       #16a34a;
+
+  /* ── Tipografía ────────────────────────────────── */
+  --oc-font-sans:  'Inter', system-ui, -apple-system, sans-serif;
+  --oc-font-mono:  'JetBrains Mono', ui-monospace, monospace;
+
+  /* ── Radios ────────────────────────────────────── */
+  --oc-radius:     12px;
+  --oc-radius-sm:  8px;
+  --oc-radius-pill: 9999px;
+}
+
+/* ── Utilidades reutilizables ──────────────────────────────────── */
+
+.oc-tag {
+  font-family: var(--oc-font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--oc-text);
+  background: var(--oc-tag-bg);
+  border: 1px solid var(--oc-border);
+  padding: 6px 16px;
+  border-radius: var(--oc-radius-sm);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.oc-heading {
+  font-family: var(--oc-font-sans);
+  font-weight: 900;
+  color: var(--oc-text);
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+.oc-accent {
+  color: var(--oc-accent);
+}
+
+.oc-muted {
+  font-family: var(--oc-font-sans);
+  font-weight: 500;
+  color: var(--oc-muted);
+  line-height: 1.6;
+}
+
+/* ── Transiciones y Animaciones Premium ────────── */
+:root {
+  --oc-ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --oc-ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --oc-transition-smooth: 0.6s var(--oc-ease-out-expo);
+  --oc-transition-fast: 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@keyframes oc-fade-in-down {
+  from {
+    opacity: 0;
+    transform: translateY(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes oc-fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes oc-fade-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes oc-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-fade-in-down {
+  animation: oc-fade-in-down 0.8s var(--oc-ease-out-expo) both;
+}
+
+.animate-fade-in-up {
+  animation: oc-fade-in-up 0.8s var(--oc-ease-out-expo) both;
+}
+
+.animate-fade-in-left {
+  animation: oc-fade-in-left 0.8s var(--oc-ease-out-expo) both;
+}
+
+.animate-fade-in {
+  animation: oc-fade-in 0.8s var(--oc-ease-out-expo) both;
+}
+
+.delay-1 { animation-delay: 100ms; }
+.delay-2 { animation-delay: 200ms; }
+.delay-3 { animation-delay: 300ms; }
+.delay-4 { animation-delay: 400ms; }
+.delay-5 { animation-delay: 500ms; }
+
+/* ── Fondos Especiales ──────────────────────────── */
+.oc-grid-bg {
+  background-color: var(--oc-bg);
+  background-image: radial-gradient(var(--oc-border) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+

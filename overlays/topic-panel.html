@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Opita Code — Topic Panel</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 400px;
+    height: 80px;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .panel {
+    display: inline-flex;
+    flex-direction: column;
+    gap: 6px;
+    background: rgba(250, 250, 250, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--oc-border);
+    border-radius: var(--oc-radius);
+    padding: 12px 20px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    animation: oc-fade-in-left 1.2s var(--oc-ease-out-expo) both;
+  }
+
+  .project {
+    font-family: var(--oc-font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--oc-text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .project-icon {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--oc-accent);
+    flex-shrink: 0;
+  }
+
+  .task {
+    font-family: var(--oc-font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--oc-muted);
+    padding-left: 14px;
+  }
+</style>
+</head>
+<body>
+  <div class="panel">
+    <!-- EDITAR: Nombre del proyecto actual -->
+    <div class="project">
+      <span class="project-icon"></span>
+      opita-stream-assets
+    </div>
+    <!-- EDITAR: Tarea o tema actual del stream -->
+    <div class="task">Creando overlays para OBS</div>
+  </div>
+</body>
+</html>

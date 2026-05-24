@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Opita Code — BRB</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1920px;
+    height: 1080px;
+    background: var(--oc-bg);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    z-index: 2;
+  }
+
+  .logo {
+    height: 44px;
+    object-fit: contain;
+    animation: oc-fade-in-down 1.2s var(--oc-ease-out-expo) both;
+  }
+
+  .title {
+    font-family: var(--oc-font-sans);
+    font-size: 80px;
+    font-weight: 900;
+    color: var(--oc-text);
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    text-align: center;
+    animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.15s both;
+  }
+
+  .subtitle {
+    font-family: var(--oc-font-sans);
+    font-size: 24px;
+    font-weight: 500;
+    color: var(--oc-muted);
+    text-align: center;
+    max-width: 600px;
+    line-height: 1.5;
+    animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.3s both;
+  }
+
+  /* ── Dots animados para indicar espera ──────────── */
+  .dots {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+    animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.45s both;
+  }
+
+  .dots span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--oc-accent);
+    animation: dot-pulse 1.4s ease-in-out infinite;
+  }
+
+  .dots span:nth-child(2) { animation-delay: 0.55s; }
+  .dots span:nth-child(3) { animation-delay: 0.65s; }
+
+  @keyframes dot-pulse {
+    0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
+    40%           { opacity: 1;   transform: scale(1); }
+  }
+
+  /* ── Líneas decorativas ────────────────────────── */
+  .bottom-line {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: var(--oc-accent);
+    opacity: 0.6;
+  }
+
+  .top-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: var(--oc-border);
+  }
+</style>
+</head>
+<body class="oc-grid-bg">
+  <div class="top-line"></div>
+
+  <div class="content">
+    <img
+      src="../shared/opita-code-horizontal-black-v4.png"
+      alt="Opita Code"
+      class="logo"
+    >
+
+    <h1 class="title">
+      Ya Vuelvo
+    </h1>
+
+    <p class="subtitle">
+      Preparando algo interesante...
+    </p>
+
+    <div class="dots">
+      <span></span>
+      <span></span>
+      <span></span>
+    </div>
+  </div>
+
+  <div class="bottom-line"></div>
+</body>
+</html>

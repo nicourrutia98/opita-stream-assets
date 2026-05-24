@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Opita Code — Bottom Bar</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 1920px;
+    height: 48px;
+    background: transparent;
+    overflow: hidden;
+  }
+
+  .bar {
+    position: absolute;
+    inset: 0;
+    background: rgba(250, 250, 250, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) both;
+  }
+
+  /* ── Línea superior naranja ────────────────────── */
+  .bar::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--oc-accent);
+  }
+
+  /* ── Logo fijo a la izquierda ──────────────────── */
+  .logo-area {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 20px;
+    height: 100%;
+    border-right: 1px solid var(--oc-border);
+    flex-shrink: 0;
+  }
+
+  .logo-area img {
+    height: 20px;
+    object-fit: contain;
+  }
+
+  /* ── Ticker scrollable ─────────────────────────── */
+  .ticker-wrap {
+    flex: 1;
+    overflow: hidden;
+    height: 100%;
+    display: flex;
+    align-items: center;
+  }
+
+  .ticker {
+    display: flex;
+    gap: 48px;
+    animation: scroll 30s linear infinite;
+    white-space: nowrap;
+  }
+
+  .ticker-item {
+    font-family: var(--oc-font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--oc-text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .ticker-item .dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--oc-accent);
+    flex-shrink: 0;
+  }
+
+  .ticker-item .label {
+    color: var(--oc-muted);
+    font-weight: 400;
+  }
+
+  @keyframes scroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <div class="logo-area">
+      <img
+        src="../shared/opita-code-horizontal-black-v4.png"
+        alt="Opita Code"
+      >
+    </div>
+
+    <div class="ticker-wrap">
+      <div class="ticker">
+        <!-- EDITAR: Duplica el bloque de items para un scroll infinito fluido.
+             El contenido se repite dos veces para crear el efecto loop. -->
+
+        <!-- ── Primera copia ─────────── -->
+        <span class="ticker-item">
+          <span class="dot"></span>
+          <span class="label">Proyecto:</span> opita-stream-assets
+        </span>
+        <span class="ticker-item">
+          <span class="dot"></span>
+          <span class="label">Stack:</span> HTML · CSS · OBS
+        </span>
+        <span class="ticker-item">
+          <span class="dot"></span>
+          opitacode.com
+        </span>
+        <span class="ticker-item">
+          <span class="dot"></span>
+          Construyendo software con IA en vivo
+        </span>
+        <span class="ticker-item">
+          <span class="dot"></span>
+          <span class="label">YouTube:</span> @opitadeveloper
+        </span>
+        <span class="ticker-item">
+          <span class="dot"></span>
+          <span class="label">Twitch:</span> opitadeveloper
+        </span>
+
+        <!-- ── Segunda copia (loop) ──── -->
+        <span class="ticker-item">
+          <span class="dot"></span>
+          <span class="label">Proyecto:</span> opita-stream-assets
+        </span>
+        <span class="ticker-item">
+          <span class="dot"></span>
+          <span class="label">Stack:</span> HTML · CSS · OBS
+        </span>
+        <span class="ticker-item">
+          <span class="dot"></span>
+          opitacode.com
+        </span>
+        <span class="ticker-item">
+          <span class="dot"></span>
+          Construyendo software con IA en vivo
+        </span>
+        <span class="ticker-item">
+          <span class="dot"></span>
+          <span class="label">YouTube:</span> @opitadeveloper
+        </span>
+        <span class="ticker-item">
+          <span class="dot"></span>
+          <span class="label">Twitch:</span> opitadeveloper
+        </span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
