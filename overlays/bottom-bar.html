@@ -109,17 +109,18 @@
 
     <div class="ticker-wrap">
       <div class="ticker">
-        <!-- EDITAR: Duplica el bloque de items para un scroll infinito fluido.
-             El contenido se repite dos veces para crear el efecto loop. -->
-
         <!-- ── Primera copia ─────────── -->
         <span class="ticker-item">
           <span class="dot"></span>
-          <span class="label">Proyecto:</span> opita-stream-assets
+          <span class="label">Proyecto:</span> <span class="project-ticker-text">Cargando...</span>
         </span>
         <span class="ticker-item">
           <span class="dot"></span>
-          <span class="label">Stack:</span> HTML · CSS · OBS
+          <span class="label">Tarea Actual:</span> <span class="task-ticker-text">Iniciando...</span>
+        </span>
+        <span class="ticker-item">
+          <span class="dot"></span>
+          <span class="label">Stack:</span> HTML · CSS · OBS · Node.js
         </span>
         <span class="ticker-item">
           <span class="dot"></span>
@@ -138,14 +139,18 @@
           <span class="label">Twitch:</span> opitadeveloper
         </span>
 
-        <!-- ── Segunda copia (loop) ──── -->
+        <!-- ── Segunda copia (loop para scroll infinito) ──── -->
         <span class="ticker-item">
           <span class="dot"></span>
-          <span class="label">Proyecto:</span> opita-stream-assets
+          <span class="label">Proyecto:</span> <span class="project-ticker-text">Cargando...</span>
         </span>
         <span class="ticker-item">
           <span class="dot"></span>
-          <span class="label">Stack:</span> HTML · CSS · OBS
+          <span class="label">Tarea Actual:</span> <span class="task-ticker-text">Iniciando...</span>
+        </span>
+        <span class="ticker-item">
+          <span class="dot"></span>
+          <span class="label">Stack:</span> HTML · CSS · OBS · Node.js
         </span>
         <span class="ticker-item">
           <span class="dot"></span>
@@ -166,5 +171,37 @@
       </div>
     </div>
   </div>
+
+  <script src="../shared/stream-ws.js"></script>
+  <script>
+    const projectTextElements = document.querySelectorAll('.project-ticker-text');
+    const taskTextElements = document.querySelectorAll('.task-ticker-text');
+
+    StreamWS.connect({
+      channel: 'roadmap',
+      onMessage: (data) => {
+        if (data.type === 'ROADMAP_UPDATE' && data.payload) {
+          const state = data.payload;
+
+          // Actualizar proyecto en ambas copias del ticker
+          projectTextElements.forEach(el => {
+            if (el.textContent !== state.streamTitle) {
+              el.textContent = state.streamTitle || 'Stream';
+            }
+          });
+
+          // Actualizar tarea actual en ambas copias
+          const activeStep = state.steps[state.currentIndex];
+          if (activeStep) {
+            taskTextElements.forEach(el => {
+              if (el.textContent !== activeStep.label) {
+                el.textContent = activeStep.label;
+              }
+            });
+          }
+        }
+      }
+    });
+  </script>
 </body>
 </html>

@@ -19,17 +19,51 @@
     position: relative;
   }
 
+  /* ── Rejilla digital animada ────────────────────── */
+  .oc-grid-bg {
+    background-color: var(--oc-bg);
+    background-image:
+      linear-gradient(rgba(228,228,231,0.4) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(228,228,231,0.4) 1px, transparent 1px);
+    background-size: 48px 48px;
+    animation: grid-drift 30s linear infinite;
+  }
+
+  @keyframes grid-drift {
+    0%   { background-position: 0 0, 0 0; }
+    100% { background-position: 48px 48px, 48px 48px; }
+  }
+
+  /* ── Resplandor central sutil ──────────────────── */
+  body::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 700px;
+    height: 700px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(
+      circle,
+      rgba(194, 65, 12, 0.03) 0%,
+      transparent 70%
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
   .content {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 28px;
+    gap: 32px;
     z-index: 2;
   }
 
   .logo {
-    height: 44px;
+    height: 40px;
     object-fit: contain;
+    opacity: 0.85;
     animation: oc-fade-in-down 1.2s var(--oc-ease-out-expo) both;
   }
 
@@ -38,15 +72,15 @@
     font-size: 80px;
     font-weight: 900;
     color: var(--oc-text);
-    letter-spacing: -0.02em;
-    line-height: 0.95;
+    letter-spacing: -0.03em;
+    line-height: 0.92;
     text-align: center;
     animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.15s both;
   }
 
   .subtitle {
     font-family: var(--oc-font-sans);
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 500;
     color: var(--oc-muted);
     text-align: center;
@@ -55,10 +89,10 @@
     animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.3s both;
   }
 
-  /* ── Dots animados para indicar espera ──────────── */
+  /* ── Dots de carga premium ─────────────────────── */
   .dots {
     display: flex;
-    gap: 12px;
+    gap: 14px;
     margin-top: 8px;
     animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.45s both;
   }
@@ -68,15 +102,114 @@
     height: 10px;
     border-radius: 50%;
     background: var(--oc-accent);
-    animation: dot-pulse 1.4s ease-in-out infinite;
+    animation: dot-float 1.8s ease-in-out infinite;
   }
 
-  .dots span:nth-child(2) { animation-delay: 0.55s; }
-  .dots span:nth-child(3) { animation-delay: 0.65s; }
+  .dots span:nth-child(2) { animation-delay: 0.25s; }
+  .dots span:nth-child(3) { animation-delay: 0.5s; }
 
-  @keyframes dot-pulse {
-    0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
-    40%           { opacity: 1;   transform: scale(1); }
+  @keyframes dot-float {
+    0%, 100% {
+      opacity: 0.15;
+      transform: scale(0.8) translateY(0);
+      filter: blur(1px);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.15) translateY(-8px);
+      filter: blur(0);
+    }
+  }
+
+  /* ── Panel de IA (reutiliza estilo de ai-commentary) ── */
+  .ai-tip {
+    position: absolute;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: 700px;
+    width: 100%;
+    background: rgba(9, 9, 11, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(194, 65, 12, 0.15);
+    border-radius: var(--oc-radius);
+    padding: 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    opacity: 0;
+    transform: translateX(-50%) translateY(8px);
+    transition: opacity 0.5s var(--oc-ease-out-expo),
+                transform 0.5s var(--oc-ease-out-expo);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .ai-tip.visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .ai-tip-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ai-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #c2410c;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .ai-label {
+    font-family: var(--oc-font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    color: #c2410c;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .ai-context {
+    margin-left: auto;
+    font-family: var(--oc-font-mono);
+    font-size: 8px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.05);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+
+  .ai-tip-text {
+    font-family: var(--oc-font-sans);
+    font-size: 14px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.5;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .ai-tip.typing .ai-tip-text {
+    border-right: 2px solid #c2410c;
+    animation: blink-cursor 0.8s step-end infinite;
+  }
+
+  @keyframes blink-cursor {
+    0%, 100% { border-color: #c2410c; }
+    50% { border-color: transparent; }
   }
 
   /* ── Líneas decorativas ────────────────────────── */
@@ -85,9 +218,9 @@
     bottom: 0;
     left: 0;
     width: 100%;
-    height: 4px;
+    height: 3px;
     background: var(--oc-accent);
-    opacity: 0.6;
+    opacity: 0.5;
   }
 
   .top-line {
@@ -97,6 +230,13 @@
     width: 100%;
     height: 1px;
     background: var(--oc-border);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
   }
 </style>
 </head>
@@ -125,6 +265,62 @@
     </div>
   </div>
 
+  <!-- Panel de IA — mismo evento AI_COMMENTARY del agente -->
+  <div id="aiTip" class="ai-tip">
+    <div class="ai-tip-header">
+      <span class="ai-dot"></span>
+      <span class="ai-label">Opita IA</span>
+      <span id="tipContext" class="ai-context">stream</span>
+    </div>
+    <div id="tipText" class="ai-tip-text"></div>
+  </div>
+
   <div class="bottom-line"></div>
+
+  <script src="../shared/stream-ws.js"></script>
+  <script>
+    const tipPanel = document.getElementById('aiTip');
+    const tipText = document.getElementById('tipText');
+    const tipContext = document.getElementById('tipContext');
+
+    let hideTimeout;
+
+    function showTip(text, context, duration) {
+      clearTimeout(hideTimeout);
+
+      tipContext.textContent = context || 'stream';
+      tipPanel.classList.add('visible', 'typing');
+      tipText.textContent = '';
+
+      let i = 0;
+      const typeInterval = setInterval(() => {
+        if (i < text.length) {
+          tipText.textContent += text[i];
+          i++;
+        } else {
+          clearInterval(typeInterval);
+          tipPanel.classList.remove('typing');
+        }
+      }, 25);
+
+      hideTimeout = setTimeout(() => {
+        tipPanel.classList.remove('visible');
+      }, duration);
+    }
+
+    // Conectar usando el cliente WebSocket compartido
+    StreamWS.connect({
+      channel: 'ai-commentary',
+      onMessage: (data) => {
+        if (data.type === 'AI_COMMENTARY') {
+          showTip(
+            data.payload.text,
+            data.payload.context,
+            data.payload.duration || 12000
+          );
+        }
+      }
+    });
+  </script>
 </body>
 </html>

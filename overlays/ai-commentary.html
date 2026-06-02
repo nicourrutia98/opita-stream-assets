@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Opita Code — IA Commentary</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 360px;
+    height: auto;
+    min-height: 60px;
+    max-height: 140px;
+    background: transparent;
+    overflow: hidden;
+    font-family: var(--oc-font-sans);
+  }
+
+  .ai-panel {
+    background: rgba(9, 9, 11, 0.88);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(194, 65, 12, 0.15);
+    border-radius: var(--oc-radius);
+    padding: 12px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: oc-fade-in-up 0.5s var(--oc-ease-out-expo) both;
+  }
+
+  .ai-header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .ai-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #c2410c;
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .ai-label {
+    font-family: var(--oc-font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    color: #c2410c;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .ai-context-tag {
+    margin-left: auto;
+    font-family: var(--oc-font-mono);
+    font-size: 8px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.05);
+    padding: 2px 6px;
+    border-radius: 3px;
+  }
+
+  .ai-text {
+    font-size: 13px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.45;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+
+  /* ── Typing animation ──────────────────────────── */
+  .ai-panel.typing .ai-text {
+    border-right: 2px solid #c2410c;
+    animation: blink-cursor 0.8s step-end infinite;
+  }
+
+  @keyframes blink-cursor {
+    0%, 100% { border-color: #c2410c; }
+    50% { border-color: transparent; }
+  }
+
+  /* ── Hidden state ──────────────────────────────── */
+  .ai-panel.hidden {
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <div id="aiPanel" class="ai-panel hidden">
+    <div class="ai-header">
+      <span class="ai-dot"></span>
+      <span class="ai-label">Opita IA</span>
+      <span id="contextTag" class="ai-context-tag">coding</span>
+    </div>
+    <div id="aiText" class="ai-text"></div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const wsUrl = urlParams.get('ws') || 'ws://127.0.0.1:9876';
+
+    const panel = document.getElementById('aiPanel');
+    const textEl = document.getElementById('aiText');
+    const contextTag = document.getElementById('contextTag');
+
+    let socket;
+    let hideTimeout;
+
+    function show(text, context, duration = 12000) {
+      clearTimeout(hideTimeout);
+
+      contextTag.textContent = context || 'stream';
+      panel.classList.remove('hidden');
+      panel.classList.add('typing');
+      textEl.textContent = '';
+
+      // Efecto de escritura
+      let i = 0;
+      const typeInterval = setInterval(() => {
+        if (i < text.length) {
+          textEl.textContent += text[i];
+          i++;
+        } else {
+          clearInterval(typeInterval);
+          panel.classList.remove('typing');
+        }
+      }, 25);
+
+      hideTimeout = setTimeout(() => {
+        panel.classList.add('hidden');
+      }, duration);
+    }
+
+    function connectWS() {
+      socket = new WebSocket(wsUrl);
+
+      socket.onopen = () => {
+        socket.send(JSON.stringify({ action: 'subscribe', overlayType: 'ai-commentary' }));
+      };
+
+      socket.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+
+          if (data.type === 'AI_COMMENTARY') {
+            show(
+              data.payload.text,
+              data.payload.context,
+              data.payload.duration || 12000
+            );
+          }
+        } catch (err) {
+          console.error('[AI Commentary Error]', err);
+        }
+      };
+
+      socket.onclose = () => setTimeout(connectWS, 5000);
+    }
+
+    connectWS();
+  </script>
+</body>
+</html>

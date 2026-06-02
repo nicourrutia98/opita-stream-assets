@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Opita Code — Valorant Scoreboard</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 280px;
+    height: 100px;
+    background: transparent;
+    overflow: hidden;
+    font-family: var(--oc-font-sans);
+  }
+
+  /* Tema Valorant */
+  :root {
+    --oc-bg: #0F1923;
+    --oc-surface: #16222F;
+    --oc-text: #ECE8E1;
+    --oc-muted: #768079;
+    --oc-accent: #FF4655;
+    --oc-border: #303D4A;
+    --oc-tag-bg: #1E2C3A;
+  }
+
+  .scoreboard {
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 25, 35, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--oc-border);
+    border-radius: var(--oc-radius);
+    padding: 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    animation: oc-fade-in-up 0.6s var(--oc-ease-out-expo) both;
+  }
+
+  /* ── Header ───────────────────────────────────── */
+  .board-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .agent-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--oc-text);
+  }
+
+  .round-info {
+    font-family: var(--oc-font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--oc-muted);
+    background: var(--oc-tag-bg);
+    border: 1px solid var(--oc-border);
+    padding: 3px 8px;
+    border-radius: 4px;
+    text-transform: uppercase;
+  }
+
+  /* ── Score Blocks ──────────────────────────────── */
+  .score-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .score-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    flex: 1;
+  }
+
+  .score-val {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--oc-text);
+    line-height: 1;
+  }
+
+  .score-val.kills { color: #22c55e; }
+  .score-val.deaths { color: var(--oc-accent); }
+  .score-val.acs { color: #eab308; }
+
+  .score-lbl {
+    font-family: var(--oc-font-mono);
+    font-size: 8px;
+    font-weight: 700;
+    color: var(--oc-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  /* ── Divider ───────────────────────────────────── */
+  .divider {
+    width: 1px;
+    height: 30px;
+    background: var(--oc-border);
+  }
+
+  /* ── Economy ───────────────────────────────────── */
+  .eco-tag {
+    font-family: var(--oc-font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--oc-accent);
+    background: rgba(255, 70, 85, 0.08);
+    border: 1px solid rgba(255, 70, 85, 0.2);
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+  <div class="scoreboard">
+    <div class="board-header">
+      <span id="agentName" class="agent-name">Jett</span>
+      <span id="roundInfo" class="round-info">Ronda 15</span>
+    </div>
+
+    <div class="score-row">
+      <div class="score-block">
+        <span id="kills" class="score-val kills">18</span>
+        <span class="score-lbl">Kills</span>
+      </div>
+      <div class="divider"></div>
+      <div class="score-block">
+        <span id="deaths" class="score-val deaths">9</span>
+        <span class="score-lbl">Deaths</span>
+      </div>
+      <div class="divider"></div>
+      <div class="score-block">
+        <span id="assists" class="score-val">4</span>
+        <span class="score-lbl">Assists</span>
+      </div>
+      <div class="divider"></div>
+      <div class="score-block">
+        <span id="acs" class="score-val acs">267</span>
+        <span class="score-lbl">ACS</span>
+      </div>
+      <span id="ecoTag" class="eco-tag">Full Buy</span>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const wsUrl = urlParams.get('ws') || 'ws://127.0.0.1:9876';
+
+    let socket;
+
+    function connectWS() {
+      socket = new WebSocket(wsUrl);
+
+      socket.onopen = () => {
+        socket.send(JSON.stringify({ action: 'subscribe', overlayType: 'valorant-stats' }));
+      };
+
+      socket.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.type === 'VALORANT_STATS') {
+            const p = data.payload;
+            document.getElementById('agentName').textContent = p.agent || 'Agente';
+            document.getElementById('kills').textContent = p.kills ?? 0;
+            document.getElementById('deaths').textContent = p.deaths ?? 0;
+            document.getElementById('assists').textContent = p.assists ?? 0;
+            document.getElementById('acs').textContent = p.acs ?? 0;
+            document.getElementById('roundInfo').textContent = `Ronda ${p.round ?? 0}`;
+          }
+        } catch (err) {
+          console.error('[Valorant Stats Error]', err);
+        }
+      };
+
+      socket.onclose = () => setTimeout(connectWS, 5000);
+    }
+
+    connectWS();
+  </script>
+</body>
+</html>

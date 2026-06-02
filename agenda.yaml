@@ -1,0 +1,51 @@
+# Agenda del stream — editar antes de cada sesión
+# El agente lee este archivo al iniciar y lo usa como roadmap.
+
+stream:
+  title: "Construyendo el Pipeline de IA para Streaming"
+  date: "2026-05-25"
+
+steps:
+  - id: setup
+    label: "Setup & Contexto"
+    description: "Explicar qué vamos a hacer hoy"
+    signals:
+      - "contexto"
+      - "explicar"
+      - "plan"
+
+  - id: design
+    label: "Diseño"
+    description: "Definir arquitectura y contratos"
+    signals:
+      - "arquitectura"
+      - "diseño"
+      - "endpoint"
+      - "schema"
+
+  - id: implementation
+    label: "Implementación"
+    description: "Codear el feature principal"
+    signals:
+      - "implementar"
+      - "commit"
+      - "función"
+      - "refactor"
+
+  - id: testing
+    label: "Testing"
+    description: "Escribir y correr tests"
+    signals:
+      - "test"
+      - "playwright"
+      - "vitest"
+      - "coverage"
+
+  - id: wrapup
+    label: "Cierre & Recap"
+    description: "Resumen de lo logrado y próximos pasos"
+    signals:
+      - "resumen"
+      - "recap"
+      - "cierre"
+      - "deploy"

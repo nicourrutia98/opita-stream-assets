@@ -95,22 +95,41 @@
   }
 
   .alert-name {
-    font-size: 24px;
-    font-weight: 900;
+    font-size: 16px;
+    font-weight: 700;
     color: var(--oc-text);
     letter-spacing: -0.01em;
-    line-height: 1.1;
+    line-height: 1.2;
   }
 
   .alert-name .highlight {
     color: var(--oc-accent);
   }
 
+  /* ── Status del WebSocket (Opcional, en esquina) ── */
+  .ws-status {
+    display: none; /* Oculto por defecto en stream */
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--oc-muted);
+    opacity: 0.4;
+  }
+  .ws-status.connected {
+    background: #22c55e;
+  }
+  .ws-status.disconnected {
+    background: #ef4444;
+  }
+
   /* ── Modo Preview (para navegador regular) ─────── */
   .preview-hint {
+    display: none; /* Oculto por defecto en stream */
     position: fixed;
     inset: 0;
-    display: flex;
     align-items: center;
     justify-content: center;
     background: rgba(250, 250, 250, 0.4);
@@ -131,9 +150,11 @@
 </style>
 </head>
 <body>
-  <!-- Mensaje de ayuda para vista previa, se ocultará en OBS automáticamente si no se interactúa -->
+  <!-- Estatus de conexión invisible a menos que sea preview y falle -->
+  <div id="wsStatus" class="ws-status"></div>
+
   <div id="previewHint" class="preview-hint">
-    Haz clic aquí para simular una Alerta
+    [WebSocket] Escuchando alertas en vivo... (Clic para simular)
   </div>
 
   <div id="alertBox" class="alert-container">
@@ -141,8 +162,8 @@
       <img src="../shared/opita-code-symbol-black-v4.png" alt="Opita Code">
     </div>
     <div class="alert-content">
-      <span id="alertMeta" class="alert-meta">NUEVO SEGUIDOR</span>
-      <h2 id="alertName" class="alert-name">Juan Pérez</h2>
+      <span id="alertMeta" class="alert-meta">ALERTA</span>
+      <h2 id="alertName" class="alert-name">Esperando evento...</h2>
     </div>
   </div>
 
@@ -151,58 +172,165 @@
     const alertMeta = document.getElementById('alertMeta');
     const alertName = document.getElementById('alertName');
     const previewHint = document.getElementById('previewHint');
+    const wsStatus = document.getElementById('wsStatus');
 
-    // Lista de simulaciones
-    const demoAlerts = [
-      { meta: 'Nuevo Seguidor', name: 'dev_carlos', highlight: false },
-      { meta: 'Nueva Suscripción', name: 'Nico <span class="highlight">Nivel 2</span>', highlight: true },
-      { meta: 'Host / Raid', name: 'marta_dev <span class="highlight">x15</span>', highlight: true },
-      { meta: 'Bits / Cheers', name: 'opita_fan <span class="highlight">100 Bits</span>', highlight: true }
-    ];
-
-    let currentDemo = 0;
     let alertTimeout = null;
 
-    function triggerAlert(data) {
-      // Ocultar hint
-      previewHint.style.opacity = '0';
-      previewHint.style.pointerEvents = 'none';
+    // Detectar si estamos en modo preview (doble clic local sin ws, o ?preview=true)
+    const urlParams = new URLSearchParams(window.location.search);
+    const wsUrl = urlParams.get('ws');
+    const isLocalFile = window.location.protocol === 'file:';
+    const isPreview = urlParams.has('preview') || urlParams.has('demo') || (isLocalFile && !wsUrl);
 
-      // Resetear si ya está activa
+    // Inicializar visualización del hint
+    if (isPreview) {
+      previewHint.style.display = 'flex';
+    } else {
+      previewHint.style.display = 'none';
+    }
+
+    function triggerAlert(meta, name, duration = 6000) {
+      // Ocultar hint de simulación solo si estamos en preview
+      if (isPreview) {
+        previewHint.style.opacity = '0';
+        previewHint.style.pointerEvents = 'none';
+      }
+
+      // Resetear animación activa
       alertBox.classList.remove('active');
-      
       clearTimeout(alertTimeout);
 
-      // Pequeña espera para reiniciar animación
       setTimeout(() => {
-        alertMeta.textContent = data.meta.toUpperCase();
-        alertName.innerHTML = data.name;
-        
-        // Mostrar
+        alertMeta.textContent = meta.toUpperCase();
+        alertName.innerHTML = name;
         alertBox.classList.add('active');
 
-        // Ocultar después de 4 segundos
+        // Ocultar tras la duración especificada
         alertTimeout = setTimeout(() => {
           alertBox.classList.remove('active');
           
-          // Volver a mostrar hint en navegador normal
-          setTimeout(() => {
-            previewHint.style.opacity = '1';
-            previewHint.style.pointerEvents = 'auto';
-          }, 600);
-        }, 4000);
+          if (isPreview) {
+            setTimeout(() => {
+              previewHint.style.opacity = '1';
+              previewHint.style.pointerEvents = 'auto';
+            }, 600);
+          }
+        }, duration);
       }, 100);
     }
 
-    // Escuchar clics en todo el documento para facilitar pruebas
+    // ==========================================
+    // Conexión WebSockets para alertas en vivo
+    // ==========================================
+    let socket;
+    if (wsUrl) {
+      let heartbeatInterval;
+
+      function connectWS() {
+        console.log(`[WS] Conectando a: ${wsUrl}`);
+        socket = new WebSocket(wsUrl);
+
+        socket.onopen = () => {
+          console.log('[WS] Conectado exitosamente al servidor.');
+          
+          if (isPreview) {
+            wsStatus.style.display = 'block';
+            wsStatus.className = 'ws-status connected';
+            previewHint.textContent = 'Conectado. Esperando alertas...';
+          } else {
+            wsStatus.style.display = 'none';
+          }
+
+          // Registrar este cliente
+          socket.send(JSON.stringify({ action: 'subscribe', overlayType: 'alert-box' }));
+
+          // Mantener la conexión activa (evitar timeout de AWS API Gateway)
+          clearInterval(heartbeatInterval);
+          heartbeatInterval = setInterval(() => {
+            if (socket.readyState === WebSocket.OPEN) {
+              socket.send(JSON.stringify({ action: 'ping' }));
+            }
+          }, 2 * 60 * 1000);
+        };
+
+        socket.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            console.log('[WS] Mensaje recibido:', data);
+
+            if (data.type === 'ELDEN_RING_DEATH') {
+              const payload = data.payload;
+              triggerAlert(
+                `ELDEN RING (MUERTE #${payload.deaths})`,
+                `<span class="highlight">${payload.message}</span>`,
+                8000
+              );
+            } else if (data.type === 'TWITCH_ALERT') {
+              const payload = data.payload;
+              triggerAlert(
+                payload.title,
+                payload.message,
+                6000
+              );
+            } else if (data.type === 'GIT_CODE_CHANGE') {
+              const payload = data.payload;
+              triggerAlert(
+                `GIT: ${payload.branch}`,
+                payload.message,
+                7000
+              );
+            }
+          } catch (err) {
+            console.error('[WS] Error al procesar mensaje:', err);
+          }
+        };
+
+        socket.onclose = () => {
+          console.log('[WS] Conexión cerrada. Intentando reconexión en 5s...');
+          if (isPreview) {
+            wsStatus.style.display = 'block';
+            wsStatus.className = 'ws-status disconnected';
+          } else {
+            wsStatus.style.display = 'none';
+          }
+          clearInterval(heartbeatInterval);
+          setTimeout(connectWS, 5000);
+        };
+
+        socket.onerror = (err) => {
+          console.error('[WS Error]', err);
+          socket.close();
+        };
+      }
+
+      connectWS();
+    } else {
+      console.log('[WS] No se pasó el parámetro "?ws=wss://...". Corriendo en modo offline/simulado.');
+      if (isPreview) {
+        previewHint.textContent = 'Modo Simulación. Haz clic para probar.';
+      }
+    }
+
+    // ==========================================
+    // Simulaciones locales por Clic (Fallback)
+    // ==========================================
+    const demoAlerts = [
+      { meta: 'Elden Ring (Muerte #42)', name: '<span class="highlight">Nicolás, tu paciencia es menor que tu KDA.</span>' },
+      { meta: 'Git: main', name: 'Nicolás subió código. <span class="highlight">¿Seguro que compila o reventará staging?</span>' },
+      { meta: 'Nuevo Seguidor', name: 'juan_codes' },
+      { meta: 'Nueva Suscripción', name: 'nico_fan <span class="highlight">Nivel 1</span>' }
+    ];
+
+    let currentDemo = 0;
     document.addEventListener('click', () => {
+      // Ignorar clics si no estamos en modo preview o si WS está conectado
+      if (wsUrl && socket && socket.readyState === WebSocket.OPEN) return;
+      if (!isPreview) return;
+
       const data = demoAlerts[currentDemo];
-      triggerAlert(data);
+      triggerAlert(data.meta, data.name);
       currentDemo = (currentDemo + 1) % demoAlerts.length;
     });
-
-    // Ocultar previewHint si se detecta que está embebido en OBS (usualmente query strings o inactividad)
-    // Pero permitimos clics directos para simulaciones
   </script>
 </body>
 </html>

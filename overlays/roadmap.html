@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Opita Code — Stream Roadmap</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 340px;
+    height: 520px;
+    background: transparent;
+    overflow: hidden;
+    font-family: var(--oc-font-sans);
+  }
+
+  /* ── Panel principal — glassmorphic pop-in/pop-out ── */
+  .roadmap-panel {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    background: rgba(9, 9, 11, 0.92);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(194, 65, 12, 0.12);
+    border-radius: var(--oc-radius);
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+
+    /* Pop-in/pop-out animation */
+    opacity: 0;
+    transform: translateX(-20px) scale(0.96);
+    transition: opacity 0.6s var(--oc-ease-out-expo),
+                transform 0.6s var(--oc-ease-out-expo);
+    pointer-events: none;
+  }
+
+  .roadmap-panel.visible {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+    pointer-events: auto;
+  }
+
+  .roadmap-panel.exit {
+    opacity: 0;
+    transform: translateX(-12px) scale(0.98);
+  }
+
+  /* ── Header ────────────────────────────────────── */
+  .header {
+    padding: 14px 16px 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .live-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--oc-accent, #c2410c);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 1; }
+  }
+
+  .header-label {
+    font-family: var(--oc-font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--oc-accent, #c2410c);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+
+  .stream-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* ── Steps list ────────────────────────────────── */
+  .steps {
+    padding: 8px 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .step {
+    padding: 8px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    position: relative;
+    transition: all 0.4s var(--oc-ease-out-expo);
+  }
+
+  /* Vertical line connecting steps */
+  .step::before {
+    content: '';
+    position: absolute;
+    left: 24px;
+    top: 26px;
+    bottom: -8px;
+    width: 1px;
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .step:last-child::before {
+    display: none;
+  }
+
+  /* Step indicator */
+  .step-indicator {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    font-weight: 800;
+    transition: all 0.4s var(--oc-ease-out-expo);
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Pending */
+  .step.pending .step-indicator {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: rgba(255, 255, 255, 0.2);
+  }
+
+  .step.pending .step-label {
+    color: rgba(255, 255, 255, 0.25);
+  }
+
+  /* Active */
+  .step.active .step-indicator {
+    background: var(--oc-accent, #c2410c);
+    border: 1px solid var(--oc-accent, #c2410c);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(194, 65, 12, 0.4);
+    animation: active-glow 2.5s ease-in-out infinite;
+  }
+
+  @keyframes active-glow {
+    0%, 100% { box-shadow: 0 0 8px rgba(194, 65, 12, 0.3); }
+    50% { box-shadow: 0 0 18px rgba(194, 65, 12, 0.5); }
+  }
+
+  .step.active .step-label {
+    color: rgba(255, 255, 255, 0.95);
+    font-weight: 700;
+  }
+
+  .step.active .step-desc {
+    color: rgba(255, 255, 255, 0.45);
+  }
+
+  .step.active::before {
+    background: rgba(194, 65, 12, 0.2);
+  }
+
+  /* Done */
+  .step.done .step-indicator {
+    background: rgba(22, 163, 106, 0.15);
+    border: 1px solid rgba(22, 163, 106, 0.3);
+    color: #16a36a;
+  }
+
+  .step.done .step-label {
+    color: rgba(255, 255, 255, 0.35);
+    text-decoration: line-through;
+    text-decoration-color: rgba(255, 255, 255, 0.15);
+  }
+
+  .step.done::before {
+    background: rgba(22, 163, 106, 0.15);
+  }
+
+  /* Step text */
+  .step-content {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .step-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.5);
+    line-height: 1.3;
+    transition: all 0.4s var(--oc-ease-out-expo);
+  }
+
+  .step-desc {
+    font-size: 10px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.2);
+    line-height: 1.3;
+  }
+
+  /* ── Footer — timer ────────────────────────────── */
+  .footer {
+    padding: 10px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .timer {
+    font-family: var(--oc-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.3);
+  }
+
+  .progress {
+    font-family: var(--oc-font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.2);
+  }
+
+  /* ── Transition flash on advance ───────────────── */
+  @keyframes step-advance {
+    0% { background: rgba(194, 65, 12, 0.1); }
+    100% { background: transparent; }
+  }
+
+  .step.just-activated {
+    animation: step-advance 1.2s ease-out both;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+  <div id="panel" class="roadmap-panel">
+    <div class="header">
+      <div class="header-top">
+        <span class="live-dot"></span>
+        <span class="header-label">Roadmap</span>
+      </div>
+      <div id="streamTitle" class="stream-title">Cargando agenda...</div>
+    </div>
+
+    <div id="stepsContainer" class="steps"></div>
+
+    <div class="footer">
+      <span id="timer" class="timer">0:00</span>
+      <span id="progress" class="progress">0/0</span>
+    </div>
+  </div>
+
+  <script src="../shared/stream-ws.js"></script>
+  <script>
+    const panel = document.getElementById('panel');
+    const streamTitle = document.getElementById('streamTitle');
+    const stepsContainer = document.getElementById('stepsContainer');
+    const timerEl = document.getElementById('timer');
+    const progressEl = document.getElementById('progress');
+
+    let timerInterval;
+    let currentState = null;
+    let showTimeout = null;
+    let hideTimeout = null;
+
+    // ── Visibility schedule ──────────────────────────
+    // Panel aparece 8s cada 45s, y siempre en transiciones
+    const SHOW_DURATION = 8000;
+    const HIDE_DURATION = 45000;
+    const TRANSITION_SHOW_DURATION = 12000;
+
+    function showPanel(duration) {
+      clearTimeout(hideTimeout);
+      panel.classList.remove('exit');
+      panel.classList.add('visible');
+
+      hideTimeout = setTimeout(() => {
+        panel.classList.add('exit');
+        setTimeout(() => {
+          panel.classList.remove('visible', 'exit');
+        }, 600);
+      }, duration || SHOW_DURATION);
+    }
+
+    function startVisibilityCycle() {
+      // Mostrar inicialmente
+      showPanel(SHOW_DURATION);
+
+      // Ciclo periódico
+      setInterval(() => {
+        if (currentState && currentState.started) {
+          showPanel(SHOW_DURATION);
+        }
+      }, SHOW_DURATION + HIDE_DURATION);
+    }
+
+    // ── Render ───────────────────────────────────────
+    function render(state) {
+      const prevIndex = currentState?.currentIndex;
+      currentState = state;
+
+      streamTitle.textContent = state.streamTitle || 'Stream en vivo';
+
+      // Steps
+      stepsContainer.innerHTML = '';
+      state.steps.forEach((step, i) => {
+        const el = document.createElement('div');
+        el.className = `step ${step.status}`;
+
+        // Flash animation on newly activated step
+        if (prevIndex !== undefined && prevIndex !== state.currentIndex && i === state.currentIndex) {
+          el.classList.add('just-activated');
+        }
+
+        const indicator = step.status === 'done' ? '✓'
+          : step.status === 'active' ? '▶'
+          : (i + 1);
+
+        el.innerHTML = `
+          <div class="step-indicator">${indicator}</div>
+          <div class="step-content">
+            <div class="step-label">${step.label}</div>
+            ${step.status === 'active' ? `<div class="step-desc">${step.description}</div>` : ''}
+          </div>
+        `;
+
+        stepsContainer.appendChild(el);
+      });
+
+      // Progress
+      const done = state.steps.filter(s => s.status === 'done').length;
+      progressEl.textContent = `${done + (state.steps[state.currentIndex]?.status === 'active' ? 1 : 0)}/${state.steps.length}`;
+
+      // If this is a transition (index changed), show panel longer
+      if (prevIndex !== undefined && prevIndex !== state.currentIndex) {
+        showPanel(TRANSITION_SHOW_DURATION);
+      }
+    }
+
+    // ── Timer ────────────────────────────────────────
+    function updateTimer() {
+      if (!currentState || !currentState.started) return;
+      const activeStep = currentState.steps[currentState.currentIndex];
+      if (!activeStep || !activeStep.startedAt) return;
+
+      const elapsed = Math.floor((Date.now() - activeStep.startedAt) / 1000);
+      const mins = Math.floor(elapsed / 60);
+      const secs = elapsed % 60;
+      timerEl.textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+    }
+
+    timerInterval = setInterval(updateTimer, 1000);
+
+    // Conectar usando el cliente WebSocket compartido
+    StreamWS.connect({
+      channel: 'roadmap',
+      onMessage: (data) => {
+        if (data.type === 'ROADMAP_UPDATE' && data.payload) {
+          render(data.payload);
+
+          // Si es la primera vez, iniciar ciclo de visibilidad
+          if (!showTimeout) {
+            startVisibilityCycle();
+            showTimeout = true;
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Opita Code — LoL Game Stats</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 320px;
+    height: 180px;
+    background: transparent;
+    overflow: hidden;
+    font-family: var(--oc-font-sans);
+  }
+
+  /* Aplicar tema LoL por defecto */
+  :root {
+    --oc-bg: #091428;
+    --oc-surface: #0A1A33;
+    --oc-text: #F0E6D2;
+    --oc-muted: #A09B8C;
+    --oc-accent: #C8AA6E;
+    --oc-border: #1E2328;
+    --oc-tag-bg: #122338;
+  }
+
+  .stats-panel {
+    width: 100%;
+    height: 100%;
+    background: rgba(9, 20, 40, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--oc-border);
+    border-radius: var(--oc-radius);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: oc-fade-in-up 0.6s var(--oc-ease-out-expo) both;
+  }
+
+  /* ── Header ───────────────────────────────────── */
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .champion-name {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--oc-text);
+    letter-spacing: -0.01em;
+  }
+
+  .game-time {
+    font-family: var(--oc-font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--oc-muted);
+    background: var(--oc-tag-bg);
+    border: 1px solid var(--oc-border);
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  /* ── Stats Grid ────────────────────────────────── */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .stat-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .stat-value {
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--oc-text);
+    line-height: 1;
+  }
+
+  .stat-value.accent { color: var(--oc-accent); }
+  .stat-value.kills { color: #22c55e; }
+  .stat-value.deaths { color: #ef4444; }
+
+  .stat-label {
+    font-family: var(--oc-font-mono);
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--oc-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── Items Row ─────────────────────────────────── */
+  .items-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .item-slot {
+    width: 28px;
+    height: 28px;
+    background: var(--oc-tag-bg);
+    border: 1px solid var(--oc-border);
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--oc-font-mono);
+    font-size: 8px;
+    color: var(--oc-muted);
+  }
+
+  .item-slot.filled {
+    border-color: var(--oc-accent);
+    color: var(--oc-accent);
+    font-weight: 700;
+  }
+
+  .cs-info {
+    margin-left: auto;
+    font-family: var(--oc-font-mono);
+    font-size: 11px;
+    color: var(--oc-muted);
+  }
+
+  .cs-info span { color: var(--oc-accent); font-weight: 700; }
+</style>
+</head>
+<body>
+  <div id="statsPanel" class="stats-panel">
+    <div class="panel-header">
+      <span id="championName" class="champion-name">Yasuo</span>
+      <span id="gameTime" class="game-time">12:34</span>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-cell">
+        <span id="kills" class="stat-value kills">7</span>
+        <span class="stat-label">Kills</span>
+      </div>
+      <div class="stat-cell">
+        <span id="deaths" class="stat-value deaths">3</span>
+        <span class="stat-label">Deaths</span>
+      </div>
+      <div class="stat-cell">
+        <span id="assists" class="stat-value">5</span>
+        <span class="stat-label">Assists</span>
+      </div>
+      <div class="stat-cell">
+        <span id="gold" class="stat-value accent">8.2k</span>
+        <span class="stat-label">Gold</span>
+      </div>
+    </div>
+
+    <div class="items-row">
+      <div class="item-slot filled">IE</div>
+      <div class="item-slot filled">PD</div>
+      <div class="item-slot filled">BT</div>
+      <div class="item-slot">—</div>
+      <div class="item-slot">—</div>
+      <div class="item-slot">—</div>
+      <span id="csInfo" class="cs-info">CS: <span>142</span></span>
+    </div>
+  </div>
+
+  <script>
+    // ==========================================
+    // Conexión al agente local
+    // ==========================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const wsUrl = urlParams.get('ws') || 'ws://127.0.0.1:9876';
+
+    let socket;
+
+    function connectWS() {
+      socket = new WebSocket(wsUrl);
+
+      socket.onopen = () => {
+        console.log('[LoL Stats] Conectado al agente local.');
+        socket.send(JSON.stringify({ action: 'subscribe', overlayType: 'lol-stats' }));
+      };
+
+      socket.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+
+          if (data.type === 'RIOT_GAME_STATE' && data.payload?.activePlayer) {
+            const player = data.payload.activePlayer;
+            const scores = player.championStats || {};
+
+            document.getElementById('championName').textContent = player.summonerName || 'Jugador';
+            document.getElementById('kills').textContent = scores.kills ?? '0';
+            document.getElementById('deaths').textContent = scores.deaths ?? '0';
+            document.getElementById('assists').textContent = scores.assists ?? '0';
+
+            // Formatear oro
+            const gold = scores.currentGold || 0;
+            document.getElementById('gold').textContent = gold >= 1000 ? (gold / 1000).toFixed(1) + 'k' : gold;
+
+            // Formatear tiempo de juego
+            const gameTime = data.payload.gameData?.gameTime || 0;
+            const mins = Math.floor(gameTime / 60);
+            const secs = Math.floor(gameTime % 60);
+            document.getElementById('gameTime').textContent = `${mins}:${secs.toString().padStart(2, '0')}`;
+          }
+        } catch (err) {
+          console.error('[LoL Stats Error]', err);
+        }
+      };
+
+      socket.onclose = () => {
+        setTimeout(connectWS, 5000);
+      };
+    }
+
+    connectWS();
+  </script>
+</body>
+</html>

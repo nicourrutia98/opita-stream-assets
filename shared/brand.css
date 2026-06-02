@@ -148,3 +148,50 @@
   background-size: 24px 24px;
 }
 
+/* ── Temas de Videojuegos Dinámicos (IA Contextual) ── */
+
+/* Elden Ring: Oro envejecido sobre negro ceniza */
+.theme-elden-ring, [data-game="Elden Ring"] {
+  --oc-bg:         #0A0A0A;
+  --oc-surface:    #121212;
+  --oc-text:       #E6DFD3;
+  --oc-muted:      #9F9482;
+  --oc-accent:     #C5A880; /* Gold */
+  --oc-border:     #2D2820;
+  --oc-tag-bg:     #1C1914;
+}
+
+/* Valorant: Rojo radiante sobre negro táctico */
+.theme-valorant, [data-game="Valorant"] {
+  --oc-bg:         #0F1923;
+  --oc-surface:    #16222F;
+  --oc-text:       #ECE8E1;
+  --oc-muted:      #768079;
+  --oc-accent:     #FF4655; /* Valorant Red */
+  --oc-border:     #303D4A;
+  --oc-tag-bg:     #1E2C3A;
+}
+
+/* League of Legends: Hextech dorado sobre azul mágico */
+.theme-lol, [data-game="League of Legends"] {
+  --oc-bg:         #091428;
+  --oc-surface:    #0A1A33;
+  --oc-text:       #F0E6D2;
+  --oc-muted:      #A09B8C;
+  --oc-accent:     #C8AA6E; /* Hextech Gold */
+  --oc-border:     #1E2328;
+  --oc-tag-bg:     #122338;
+}
+
+/* Teamfight Tactics: Púrpura cósmico */
+.theme-tft, [data-game="Teamfight Tactics"] {
+  --oc-bg:         #0D0B21;
+  --oc-surface:    #171439;
+  --oc-text:       #F3E8FF;
+  --oc-muted:      #A78BFA;
+  --oc-accent:     #C084FC; /* TFT Purple */
+  --oc-border:     #3B2B5C;
+  --oc-tag-bg:     #221A3B;
+}
+
+

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Opita Code — Elden Ring Tracker</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 300px;
+    height: 140px;
+    background: transparent;
+    overflow: hidden;
+    font-family: var(--oc-font-sans);
+  }
+
+  /* Tema Elden Ring */
+  :root {
+    --oc-bg: #1A1510;
+    --oc-surface: #231E17;
+    --oc-text: #E8D5B5;
+    --oc-muted: #8B7355;
+    --oc-accent: #D4A84B;
+    --oc-border: #3A3025;
+    --oc-tag-bg: #2A2318;
+  }
+
+  .er-panel {
+    width: 100%;
+    height: 100%;
+    background: rgba(26, 21, 16, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--oc-border);
+    border-radius: var(--oc-radius);
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    animation: oc-fade-in-up 0.6s var(--oc-ease-out-expo) both;
+  }
+
+  /* ── Header ───────────────────────────────────── */
+  .er-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .boss-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--oc-text);
+    max-width: 180px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .death-counter {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .skull-icon {
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  .death-count {
+    font-family: var(--oc-font-mono);
+    font-size: 22px;
+    font-weight: 900;
+    color: #ef4444;
+    line-height: 1;
+  }
+
+  /* ── Session Stats ─────────────────────────────── */
+  .session-stats {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .session-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .session-val {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--oc-text);
+    line-height: 1;
+  }
+
+  .session-val.runes { color: var(--oc-accent); }
+
+  .session-lbl {
+    font-family: var(--oc-font-mono);
+    font-size: 8px;
+    font-weight: 700;
+    color: var(--oc-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── Progress Bar ──────────────────────────────── */
+  .progress-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .progress-label {
+    font-family: var(--oc-font-mono);
+    font-size: 9px;
+    font-weight: 600;
+    color: var(--oc-muted);
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .progress-bar {
+    flex: 1;
+    height: 6px;
+    background: var(--oc-tag-bg);
+    border: 1px solid var(--oc-border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--oc-accent), #D4A84B);
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  .progress-pct {
+    font-family: var(--oc-font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--oc-accent);
+    min-width: 32px;
+    text-align: right;
+  }
+
+  /* ── Death flash ───────────────────────────────── */
+  @keyframes death-flash {
+    0% { background: rgba(239, 68, 68, 0.15); }
+    100% { background: rgba(26, 21, 16, 0.94); }
+  }
+
+  .er-panel.death-event {
+    animation: death-flash 0.8s ease-out;
+  }
+</style>
+</head>
+<body>
+  <div id="erPanel" class="er-panel">
+    <div class="er-header">
+      <span id="bossName" class="boss-name">Malenia, Blade of Miquella</span>
+      <div class="death-counter">
+        <span class="skull-icon">💀</span>
+        <span id="deathCount" class="death-count">14</span>
+      </div>
+    </div>
+
+    <div class="session-stats">
+      <div class="session-stat">
+        <span id="totalDeaths" class="session-val">47</span>
+        <span class="session-lbl">Total muertes</span>
+      </div>
+      <div class="session-stat">
+        <span id="sessionTime" class="session-val">2h 34m</span>
+        <span class="session-lbl">Sesión</span>
+      </div>
+      <div class="session-stat">
+        <span id="runesLost" class="session-val runes">842k</span>
+        <span class="session-lbl">Runas perdidas</span>
+      </div>
+    </div>
+
+    <div class="progress-row">
+      <span class="progress-label">Boss HP</span>
+      <div class="progress-bar">
+        <div id="bossHP" class="progress-fill" style="width: 35%"></div>
+      </div>
+      <span id="bossPct" class="progress-pct">35%</span>
+    </div>
+  </div>
+
+  <script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const wsUrl = urlParams.get('ws') || 'ws://127.0.0.1:9876';
+
+    let socket;
+    let lastDeathCount = 0;
+
+    function connectWS() {
+      socket = new WebSocket(wsUrl);
+
+      socket.onopen = () => {
+        socket.send(JSON.stringify({ action: 'subscribe', overlayType: 'elden-ring' }));
+      };
+
+      socket.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+
+          if (data.type === 'ELDEN_RING_STATE') {
+            const p = data.payload;
+            document.getElementById('bossName').textContent = p.currentBoss || 'Explorando...';
+
+            const newDeaths = p.deaths ?? 0;
+            document.getElementById('deathCount').textContent = newDeaths;
+            document.getElementById('totalDeaths').textContent = p.totalDeaths ?? newDeaths;
+
+            // Flash en muerte nueva
+            if (newDeaths > lastDeathCount) {
+              const panel = document.getElementById('erPanel');
+              panel.classList.remove('death-event');
+              void panel.offsetWidth; // Reflow
+              panel.classList.add('death-event');
+            }
+            lastDeathCount = newDeaths;
+
+            // Runas perdidas
+            const runes = p.runesLost || 0;
+            document.getElementById('runesLost').textContent =
+              runes >= 1000 ? (runes / 1000).toFixed(0) + 'k' : runes;
+
+            // Boss HP progress
+            if (p.bossHpPct !== undefined) {
+              document.getElementById('bossHP').style.width = p.bossHpPct + '%';
+              document.getElementById('bossPct').textContent = p.bossHpPct + '%';
+            }
+          }
+        } catch (err) {
+          console.error('[Elden Ring Tracker Error]', err);
+        }
+      };
+
+      socket.onclose = () => setTimeout(connectWS, 5000);
+    }
+
+    connectWS();
+  </script>
+</body>
+</html>

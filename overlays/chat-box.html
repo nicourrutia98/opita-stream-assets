@@ -107,43 +107,14 @@
 </head>
 <body>
   <div id="chatMessages" class="chat-messages">
-    <!-- Mensajes de ejemplo iniciales -->
-    <div class="message-bubble">
-      <div class="message-header">
-        <span class="username">opita_coder</span>
-        <span class="badge tw">Twitch</span>
-      </div>
-      <p class="message-text">¡Qué buen stream! El tema de la arquitectura limpia con IA es clave.</p>
-    </div>
-
-    <div class="message-bubble">
-      <div class="message-header">
-        <span class="username">nico_dev</span>
-        <span class="badge yt">YouTube</span>
-      </div>
-      <p class="message-text">¿Qué opinas de usar SQLite para proyectos locales rápidos con IA?</p>
-    </div>
+    <!-- Los mensajes dinámicos aparecerán aquí -->
   </div>
 
   <script>
     const chatMessages = document.getElementById('chatMessages');
 
-    // Cola de mensajes simulados
-    const simulatedQueue = [
-      { user: 'ai_builder', badge: 'Twitch', badgeClass: 'tw', text: 'El setup de animaciones quedó espectacular. Se nota la diferencia de frames.' },
-      { user: 'carlos_h', badge: 'YouTube', badgeClass: 'yt', text: '¿Eso corre directamente en el navegador interno de OBS?' },
-      { user: 'opita_fan', badge: 'Twitch', badgeClass: 'tw', text: 'Sí, OBS usa Chromium para los Browser Sources, por lo que soporta CSS moderno.' },
-      { user: 'dev_marta', badge: 'Twitch', badgeClass: 'tw', text: '¡Hola a todos! Llegando al stream.' },
-      { user: 'code_builder', badge: 'YouTube', badgeClass: 'yt', text: '¡Excelente explicación del event loop!' }
-    ];
-
-    let queueIndex = 0;
-
-    function addSimulatedMessage() {
-      const data = simulatedQueue[queueIndex];
-      queueIndex = (queueIndex + 1) % simulatedQueue.length;
-
-      // Crear elementos
+    function appendMessage(user, badge, badgeClass, text) {
+      // Crear elementos de burbuja de chat
       const bubble = document.createElement('div');
       bubble.className = 'message-bubble';
 
@@ -152,34 +123,93 @@
 
       const username = document.createElement('span');
       username.className = 'username';
-      username.textContent = data.user;
+      username.textContent = user;
 
-      const badge = document.createElement('span');
-      badge.className = `badge ${data.badgeClass}`;
-      badge.textContent = data.badge;
+      const badgeSpan = document.createElement('span');
+      badgeSpan.className = `badge ${badgeClass}`;
+      badgeSpan.textContent = badge;
 
       header.appendChild(username);
-      header.appendChild(badge);
+      header.appendChild(badgeSpan);
 
-      const text = document.createElement('p');
-      text.className = 'message-text';
-      text.textContent = data.text;
+      const textPara = document.createElement('p');
+      textPara.className = 'message-text';
+      textPara.textContent = text;
 
       bubble.appendChild(header);
-      bubble.appendChild(text);
+      bubble.appendChild(textPara);
 
-      // Agregar a la lista
       chatMessages.appendChild(bubble);
 
-      // Mantener solo los últimos 5 mensajes para evitar desbordar el viewport
+      // Limitar a máximo 6 mensajes para no desbordar
       const bubbles = chatMessages.querySelectorAll('.message-bubble');
-      if (bubbles.length > 5) {
+      if (bubbles.length > 6) {
         bubbles[0].remove();
       }
     }
 
-    // Insertar un nuevo mensaje simulado cada 5 segundos
-    setInterval(addSimulatedMessage, 5000);
+    // ==========================================
+    // Conexión WebSockets para Chat en Vivo
+    // ==========================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const wsUrl = urlParams.get('ws');
+
+    if (wsUrl) {
+      console.log(`[Chat WS] Conectando a: ${wsUrl}`);
+      let socket;
+
+      function connectChatWS() {
+        socket = new WebSocket(wsUrl);
+
+        socket.onopen = () => {
+          console.log('[Chat WS] Conectado exitosamente.');
+          // Registrar como overlay de chat
+          socket.send(JSON.stringify({ action: 'subscribe', overlayType: 'chat-box' }));
+          
+          appendMessage('System', 'WS', '', 'Conectado al chat en vivo.');
+        };
+
+        socket.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.type === 'CHAT_MESSAGE') {
+              const payload = data.payload;
+              const badgeClass = payload.platform === 'Twitch' ? 'tw' : 'yt';
+              appendMessage(payload.user, payload.platform, badgeClass, payload.text);
+            }
+          } catch (err) {
+            console.error('[Chat WS Error]', err);
+          }
+        };
+
+        socket.onclose = () => {
+          console.log('[Chat WS] Desconectado. Reconectando en 5s...');
+          setTimeout(connectChatWS, 5000);
+        };
+      }
+
+      connectChatWS();
+    } else {
+      // ==========================================
+      // Simulación offline si no hay parámetro WS
+      // ==========================================
+      const simulatedQueue = [
+        { user: 'opita_coder', badge: 'Twitch', badgeClass: 'tw', text: '¡Qué buen stream! El tema de la arquitectura limpia con IA es clave.' },
+        { user: 'nico_dev', badge: 'YouTube', badgeClass: 'yt', text: '¿Qué opinas de usar SQLite para proyectos locales rápidos con IA?' },
+        { user: 'ai_builder', badge: 'Twitch', badgeClass: 'tw', text: 'El setup de animaciones quedó espectacular. Se nota la diferencia de frames.' },
+        { user: 'carlos_h', badge: 'YouTube', badgeClass: 'yt', text: '¿Eso corre directamente en el navegador interno de OBS?' },
+        { user: 'opita_fan', badge: 'Twitch', badgeClass: 'tw', text: 'Sí, OBS usa Chromium para los Browser Sources, por lo que soporta CSS moderno.' }
+      ];
+
+      simulatedQueue.forEach(msg => appendMessage(msg.user, msg.badge, msg.badgeClass, msg.text));
+
+      let queueIndex = 0;
+      setInterval(() => {
+        const msg = simulatedQueue[queueIndex];
+        appendMessage(msg.user, msg.badge, msg.badgeClass, msg.text);
+        queueIndex = (queueIndex + 1) % simulatedQueue.length;
+      }, 5000);
+    }
   </script>
 </body>
 </html>

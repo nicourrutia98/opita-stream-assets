@@ -19,6 +19,39 @@
     position: relative;
   }
 
+  /* ── Rejilla digital animada ────────────────────── */
+  .oc-grid-bg {
+    background-color: var(--oc-bg);
+    background-image:
+      linear-gradient(rgba(228,228,231,0.4) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(228,228,231,0.4) 1px, transparent 1px);
+    background-size: 48px 48px;
+    animation: grid-drift 30s linear infinite;
+  }
+
+  @keyframes grid-drift {
+    0%   { background-position: 0 0, 0 0; }
+    100% { background-position: 48px 48px, 48px 48px; }
+  }
+
+  /* ── Resplandor central ────────────────────────── */
+  body::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 900px;
+    height: 900px;
+    transform: translate(-50%, -50%);
+    background: radial-gradient(
+      circle,
+      rgba(194, 65, 12, 0.03) 0%,
+      transparent 70%
+    );
+    pointer-events: none;
+    z-index: 0;
+  }
+
   .content {
     display: flex;
     flex-direction: column;
@@ -28,8 +61,9 @@
   }
 
   .logo {
-    height: 52px;
+    height: 44px;
     object-fit: contain;
+    opacity: 0.85;
     animation: oc-fade-in-down 1.2s var(--oc-ease-out-expo) both;
   }
 
@@ -38,8 +72,8 @@
     font-size: 88px;
     font-weight: 900;
     color: var(--oc-text);
-    letter-spacing: -0.02em;
-    line-height: 0.95;
+    letter-spacing: -0.03em;
+    line-height: 0.92;
     text-align: center;
     animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.15s both;
   }
@@ -50,7 +84,7 @@
 
   .subtitle {
     font-family: var(--oc-font-sans);
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 500;
     color: var(--oc-muted);
     text-align: center;
@@ -59,33 +93,52 @@
     animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.3s both;
   }
 
-  /* ── Redes sociales (texto legible, no clickeable) ── */
-  .social-links {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+  /* ── Redes sociales: Grid glassmorphic ─────────── */
+  .social-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
     gap: 12px;
-    margin-top: 12px;
+    max-width: 920px;
+    margin-top: 16px;
     animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.45s both;
   }
 
-  .social-item {
+  .social-card {
     font-family: var(--oc-font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--oc-text);
+    background: rgba(255, 255, 255, 0.5);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--oc-border);
+    border-radius: var(--oc-radius);
+    padding: 14px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: all 0.3s var(--oc-ease-out-expo);
+  }
+
+  .social-card:hover {
+    background: rgba(255, 255, 255, 0.7);
+    border-color: rgba(194, 65, 12, 0.25);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+  }
+
+  .social-card .platform {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--oc-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .social-card .handle {
     font-size: 14px;
     font-weight: 600;
     color: var(--oc-text);
-    background: var(--oc-surface);
-    border: 1px solid var(--oc-border);
-    padding: 12px 24px;
-    border-radius: var(--oc-radius);
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .social-item .platform {
-    color: var(--oc-muted);
-    font-weight: 500;
   }
 
   /* ── Info del próximo stream ───────────────────── */
@@ -94,9 +147,11 @@
     font-size: 13px;
     font-weight: 500;
     color: var(--oc-muted);
-    background: var(--oc-tag-bg);
+    background: rgba(244, 244, 245, 0.6);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--oc-border);
-    padding: 8px 20px;
+    padding: 10px 24px;
     border-radius: var(--oc-radius-pill);
     margin-top: 8px;
     animation: oc-fade-in-up 1.0s var(--oc-ease-out-expo) 0.6s both;
@@ -108,8 +163,9 @@
     bottom: 0;
     left: 0;
     width: 100%;
-    height: 4px;
+    height: 3px;
     background: var(--oc-accent);
+    opacity: 0.8;
   }
 
   .top-line {
@@ -119,6 +175,13 @@
     width: 100%;
     height: 1px;
     background: var(--oc-border);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
   }
 </style>
 </head>
@@ -141,18 +204,41 @@
       Nos vemos en el próximo stream
     </p>
 
-    <div class="social-links">
-      <span class="social-item"><span class="platform">Web</span> opitacode.com</span>
-      <span class="social-item"><span class="platform">YouTube</span> @opitadeveloper</span>
-      <span class="social-item"><span class="platform">Twitch</span> opitadeveloper</span>
-      <span class="social-item"><span class="platform">Kick</span> opitadev</span>
-      <span class="social-item"><span class="platform">TikTok</span> @opitadev</span>
-      <span class="social-item"><span class="platform">GitHub</span> nicourrutia98</span>
-      <span class="social-item"><span class="platform">LinkedIn</span> nicourrutia98</span>
-      <span class="social-item"><span class="platform">Instagram</span> @nico98urrutia</span>
+    <div class="social-grid">
+      <div class="social-card">
+        <span class="platform">Web</span>
+        <span class="handle">opitacode.com</span>
+      </div>
+      <div class="social-card">
+        <span class="platform">YouTube</span>
+        <span class="handle">@opitadeveloper</span>
+      </div>
+      <div class="social-card">
+        <span class="platform">Twitch</span>
+        <span class="handle">opitadeveloper</span>
+      </div>
+      <div class="social-card">
+        <span class="platform">Kick</span>
+        <span class="handle">opitadev</span>
+      </div>
+      <div class="social-card">
+        <span class="platform">TikTok</span>
+        <span class="handle">@opitadev</span>
+      </div>
+      <div class="social-card">
+        <span class="platform">GitHub</span>
+        <span class="handle">nicourrutia98</span>
+      </div>
+      <div class="social-card">
+        <span class="platform">LinkedIn</span>
+        <span class="handle">nicourrutia98</span>
+      </div>
+      <div class="social-card">
+        <span class="platform">Instagram</span>
+        <span class="handle">@nico98urrutia</span>
+      </div>
     </div>
 
-    <!-- EDITAR: Cambia la fecha del próximo stream -->
     <span class="next-stream">
       Streams todos los días
     </span>

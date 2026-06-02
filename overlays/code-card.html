@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Opita Code — AI Code Card</title>
+<link rel="stylesheet" href="../shared/brand.css">
+<!-- Prism.js para resaltado de sintaxis premium -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    width: 800px;
+    height: 500px;
+    background: transparent;
+    overflow: hidden;
+    font-family: var(--oc-font-sans);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* ── Editor Window ────────────────────────────── */
+  .code-card-window {
+    width: 90%;
+    height: 85%;
+    background: #1e1e1e; /* Fondo oscuro tipo VS Code */
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: var(--oc-radius);
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    
+    /* Animación de entrada */
+    opacity: 0;
+    transform: translateY(30px) scale(0.95);
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1), 
+                opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .code-card-window.active {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* ── Barra de Título (Estilo macOS) ────────────── */
+  .window-titlebar {
+    height: 40px;
+    background: #181818;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    padding: 0 16px;
+    position: relative;
+  }
+
+  .window-controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .control-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .dot-close { background: #ff5f56; }
+  .dot-min { background: #ffbd2e; }
+  .dot-max { background: #27c93f; }
+
+  .window-title {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #8e8e8e;
+    font-family: var(--oc-font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* ── Contenido de la Tarjeta ───────────────────── */
+  .window-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 24px;
+    gap: 16px;
+    overflow: hidden;
+  }
+
+  .card-explanation {
+    color: #e0e0e0;
+    font-size: 15px;
+    line-height: 1.5;
+    font-weight: 500;
+  }
+
+  .card-explanation .user-highlight {
+    color: var(--oc-accent);
+    font-weight: 700;
+  }
+
+  .code-block-container {
+    flex: 1;
+    background: #151515;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-radius: var(--oc-radius-sm);
+    overflow: auto;
+    padding: 16px;
+  }
+
+  pre {
+    margin: 0 !important;
+    background: transparent !important;
+    padding: 0 !important;
+  }
+
+  code {
+    font-family: var(--oc-font-mono) !important;
+    font-size: 13px !important;
+    line-height: 1.5 !important;
+  }
+
+  /* Hint para simulación */
+  .preview-hint {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(250, 250, 250, 0.1);
+    border: 1px dashed var(--oc-border);
+    border-radius: var(--oc-radius);
+    font-family: var(--oc-font-mono);
+    font-size: 12px;
+    color: var(--oc-muted);
+    cursor: pointer;
+    z-index: 2;
+    transition: opacity 0.3s;
+  }
+</style>
+</head>
+<body>
+  <div id="previewHint" class="preview-hint">
+    [WebSocket] Escuchando tarjetas de código... (Clic para simular)
+  </div>
+
+  <div id="codeCardWindow" class="code-card-window">
+    <div class="window-titlebar">
+      <div class="window-controls">
+        <span class="control-dot dot-close"></span>
+        <span class="control-dot dot-min"></span>
+        <span class="control-dot dot-max"></span>
+      </div>
+      <div id="windowTitle" class="window-title">deepseek-coder.ts</div>
+    </div>
+    
+    <div class="window-content">
+      <p id="cardExplanation" class="card-explanation">
+        Explicación de la IA para el stream...
+      </p>
+      
+      <div class="code-block-container">
+        <pre><code id="codeBlock" class="language-javascript">// Código a resaltar...</code></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- PrismJS scripts para resaltado -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-typescript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+  
+  <script>
+    const codeCardWindow = document.getElementById('codeCardWindow');
+    const windowTitle = document.getElementById('windowTitle');
+    const cardExplanation = document.getElementById('cardExplanation');
+    const codeBlock = document.getElementById('codeBlock');
+    const previewHint = document.getElementById('previewHint');
+
+    let displayTimeout = null;
+
+    function triggerCodeCard(title, explanation, codeText, language = 'typescript', duration = 15000) {
+      previewHint.style.opacity = '0';
+      previewHint.style.pointerEvents = 'none';
+
+      codeCardWindow.classList.remove('active');
+      clearTimeout(displayTimeout);
+
+      setTimeout(() => {
+        windowTitle.textContent = title;
+        cardExplanation.innerHTML = explanation;
+        
+        // Configurar clase de lenguaje y código
+        codeBlock.className = `language-${language}`;
+        codeBlock.textContent = codeText;
+        
+        // Forzar resaltado de Prism
+        Prism.highlightElement(codeBlock);
+
+        codeCardWindow.classList.add('active');
+
+        // Cerrar tarjeta tras la duración dada
+        displayTimeout = setTimeout(() => {
+          codeCardWindow.classList.remove('active');
+          
+          setTimeout(() => {
+            previewHint.style.opacity = '1';
+            previewHint.style.pointerEvents = 'auto';
+          }, 800);
+        }, duration);
+      }, 200);
+    }
+
+    // ==========================================
+    // Conexión WebSockets
+    // ==========================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const wsUrl = urlParams.get('ws');
+
+    if (wsUrl) {
+      let socket;
+      function connectCardWS() {
+        socket = new WebSocket(wsUrl);
+
+        socket.onopen = () => {
+          socket.send(JSON.stringify({ action: 'subscribe', overlayType: 'code-card' }));
+          previewHint.textContent = 'Conectado a AWS. Esperando tarjetas de código...';
+        };
+
+        socket.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.type === 'CODE_CARD') {
+              const payload = data.payload;
+              triggerCodeCard(
+                payload.title || 'snippet.ts',
+                payload.explanation,
+                payload.code,
+                payload.language || 'typescript',
+                payload.duration || 15000
+              );
+            }
+          } catch (err) {
+            console.error('[WS Card Error]', err);
+          }
+        };
+
+        socket.onclose = () => {
+          setTimeout(connectCardWS, 5000);
+        };
+      }
+
+      connectCardWS();
+    }
+
+    // ==========================================
+    // Simulación offline por Clic
+    // ==========================================
+    const demoCard = {
+      title: 'reverse-string.ts',
+      explanation: 'DeepSeek: Aquí tienes una función optimizada de una línea en <span class="user-highlight">TypeScript</span> para revertir un string usando destructuración de arrays.',
+      code: `export function reverseString(str: string): string {\n  return [...str].reverse().join('');\n}\n\n// Ejemplo de ejecución:\nconsole.log(reverseString("Opita Code")); // "edoC atipO"`,
+      language: 'typescript'
+    };
+
+    document.addEventListener('click', () => {
+      if (wsUrl && socket && socket.readyState === WebSocket.OPEN) return;
+      triggerCodeCard(demoCard.title, demoCard.explanation, demoCard.code, demoCard.language);
+    });
+  </script>
+</body>
+</html>
